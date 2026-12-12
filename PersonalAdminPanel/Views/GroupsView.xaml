@@ -1,0 +1,457 @@
+﻿<UserControl
+    x:Class="PersonalAdminPanel.Views.GroupsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <UserControl.Resources>
+
+        <!-- GROUP CARD -->
+        <Style
+            x:Key="GroupCard"
+            TargetType="Border">
+            <Setter
+                Property="Width"
+                Value="190" />
+            <Setter
+                Property="Height"
+                Value="180" />
+            <Setter
+                Property="Background"
+                Value="#151F35" />
+            <Setter
+                Property="CornerRadius"
+                Value="14" />
+            <Setter
+                Property="Padding"
+                Value="18" />
+            <Setter
+                Property="Margin"
+                Value="0,0,15,15" />
+        </Style>
+
+        <!-- SMALL BUTTON -->
+        <Style
+            x:Key="SmallButton"
+            TargetType="Button">
+            <Setter
+                Property="Background"
+                Value="#3979E8" />
+            <Setter
+                Property="Foreground"
+                Value="White" />
+            <Setter
+                Property="BorderThickness"
+                Value="0" />
+            <Setter
+                Property="Padding"
+                Value="10,7" />
+            <Setter
+                Property="FontSize"
+                Value="11" />
+            <Setter
+                Property="FontWeight"
+                Value="SemiBold" />
+            <Setter
+                Property="Cursor"
+                Value="Hand" />
+            <Setter
+                Property="Template">
+                <Setter.Value>
+                    <ControlTemplate
+                        TargetType="Button">
+                        <Border
+                            x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="7"
+                            Padding="{TemplateBinding Padding}">
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger
+                                Property="IsMouseOver"
+                                Value="True">
+                                <Setter
+                                    TargetName="Bd"
+                                    Property="Background"
+                                    Value="#5593FF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- DELETE BUTTON -->
+        <Style
+            x:Key="DeleteButton"
+            TargetType="Button">
+            <Setter
+                Property="Background"
+                Value="#3B2028" />
+            <Setter
+                Property="Foreground"
+                Value="#FF6B6B" />
+            <Setter
+                Property="BorderThickness"
+                Value="0" />
+            <Setter
+                Property="Padding"
+                Value="0,7" />
+            <Setter
+                Property="FontSize"
+                Value="11" />
+            <Setter
+                Property="FontWeight"
+                Value="SemiBold" />
+            <Setter
+                Property="Cursor"
+                Value="Hand" />
+            <Setter
+                Property="Template">
+                <Setter.Value>
+                    <ControlTemplate
+                        TargetType="Button">
+                        <Border
+                            x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="7"
+                            Padding="{TemplateBinding Padding}">
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger
+                                Property="IsMouseOver"
+                                Value="True">
+                                <Setter
+                                    TargetName="Bd"
+                                    Property="Background"
+                                    Value="#D94452" />
+                                <Setter
+                                    Property="Foreground"
+                                    Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- EMPTY STATE -->
+        <Style
+            x:Key="EmptyGroupsStyle"
+            TargetType="Border">
+            <Setter
+                Property="Visibility"
+                Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger
+                    Binding="{Binding Items.Count, ElementName=GroupsItemsControl}"
+                    Value="0">
+                    <Setter
+                        Property="Visibility"
+                        Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- GROUPS SCROLL -->
+        <Style
+            x:Key="GroupsScrollStyle"
+            TargetType="ScrollViewer">
+            <Setter
+                Property="Visibility"
+                Value="Visible" />
+            <Style.Triggers>
+                <DataTrigger
+                    Binding="{Binding Items.Count, ElementName=GroupsItemsControl}"
+                    Value="0">
+                    <Setter
+                        Property="Visibility"
+                        Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+    </UserControl.Resources>
+
+    <Grid
+        Background="#0B1020">
+
+        <!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
+        <Grid
+            x:Name="MainContent">
+
+            <Grid
+                Background="#0B1020">
+
+                <Grid.RowDefinitions>
+                    <RowDefinition
+                        Height="Auto" />
+                    <RowDefinition
+                        Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- HEADER -->
+                <Grid
+                    Margin="0,0,0,25">
+
+                    <StackPanel>
+                        <TextBlock
+                            Text="Группы программ"
+                            Foreground="White"
+                            FontSize="26"
+                            FontWeight="SemiBold" />
+
+                        <TextBlock
+                            Text="Объединяйте приложения и запускайте их вместе"
+                            Foreground="#8292AB"
+                            FontSize="12"
+                            Margin="0,7,0,0" />
+                    </StackPanel>
+
+                    <Button
+                        Content="+ Добавить группу"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Background="#4285F4"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Padding="16,11"
+                        FontWeight="SemiBold"
+                        Height="36"
+                        Width="165"
+                        Cursor="Hand"
+                        Click="AddNewGroup_Click">
+
+                        <Button.Template>
+                            <ControlTemplate
+                                TargetType="Button">
+                                <Border
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="7">
+                                    <ContentPresenter
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center" />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+
+                    </Button>
+                </Grid>
+
+                <!-- GROUP CONTENT -->
+                <Grid
+                    Grid.Row="1">
+
+                    <!-- EMPTY STATE -->
+                    <Border
+                        Style="{StaticResource EmptyGroupsStyle}"
+                        Background="#111A2D"
+                        CornerRadius="13">
+
+                        <StackPanel
+                            Width="280"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+
+                            <Border
+                                Width="65"
+                                Height="65"
+                                CornerRadius="20"
+                                Background="#1C2A45"
+                                HorizontalAlignment="Center">
+
+                                <TextBlock
+                                    Text="▦"
+                                    Foreground="#70A5FF"
+                                    FontSize="34"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center" />
+                            </Border>
+
+                            <TextBlock
+                                Text="Групп пока нет"
+                                Foreground="White"
+                                FontSize="16"
+                                FontWeight="SemiBold"
+                                HorizontalAlignment="Center"
+                                Margin="0,18,0,7" />
+
+                            <TextBlock
+                                Text="Создайте группу, чтобы объединить программы для быстрого запуска"
+                                Foreground="#8292AB"
+                                FontSize="11"
+                                TextAlignment="Center"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- GROUP GALLERY -->
+                    <ScrollViewer
+                        Style="{StaticResource GroupsScrollStyle}"
+                        VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Disabled">
+
+                        <ItemsControl
+                            x:Name="GroupsItemsControl">
+
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel
+                                        Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+
+                                    <Border
+                                        Style="{StaticResource GroupCard}"
+                                        Width="235"
+                                        Height="185">
+
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition
+                                                    Height="Auto" />
+                                                <RowDefinition
+                                                    Height="Auto" />
+                                                <RowDefinition
+                                                    Height="Auto" />
+                                                <RowDefinition
+                                                    Height="*" />
+                                                <RowDefinition
+                                                    Height="Auto" />
+                                            </Grid.RowDefinitions>
+
+                                            <!-- ICON + COUNT -->
+                                            <Grid
+                                                Grid.Row="0">
+
+                                                <Border
+                                                    Width="42"
+                                                    Height="42"
+                                                    Background="#263C64"
+                                                    CornerRadius="10"
+                                                    HorizontalAlignment="Left">
+
+                                                    <TextBlock
+                                                        Text="{Binding Icon}"
+                                                        FontSize="20"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center" />
+                                                </Border>
+
+                                                <Border
+                                                    Background="#1C2A45"
+                                                    CornerRadius="7"
+                                                    Padding="9,5"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Top">
+
+                                                    <TextBlock
+                                                        Text="{Binding ProgramsCountText}"
+                                                        Foreground="#70A5FF"
+                                                        FontSize="10"
+                                                        FontWeight="SemiBold" />
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- GROUP NAME -->
+                                            <TextBlock
+                                                Grid.Row="1"
+                                                Text="{Binding Name}"
+                                                Foreground="White"
+                                                FontSize="15"
+                                                FontWeight="SemiBold"
+                                                TextTrimming="CharacterEllipsis"
+                                                Margin="0,12,0,4" />
+
+                                            <!-- PROGRAMS SUMMARY -->
+                                            <TextBlock
+                                                Grid.Row="2"
+                                                Text="{Binding ProgramsSummary}"
+                                                Foreground="#7586A1"
+                                                FontSize="11"
+                                                TextTrimming="CharacterEllipsis" />
+
+                                            <!-- BUTTONS -->
+                                            <Grid
+                                                Grid.Row="4">
+
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition
+                                                        Width="*" />
+                                                    <ColumnDefinition
+                                                        Width="6" />
+                                                    <ColumnDefinition
+                                                        Width="32" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <Button
+                                                    Grid.Column="0"
+                                                    Content="{Binding ButtonText}"
+                                                    Style="{StaticResource SmallButton}"
+                                                    Click="LaunchOrCloseGroup_Click" />
+
+                                                <Button
+                                                    Grid.Column="2"
+                                                    Content="✕"
+                                                    Style="{StaticResource DeleteButton}"
+                                                    ToolTip="Удалить группу"
+                                                    Click="DeleteGroup_Click" />
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- MODAL OVERLAY -->
+        <Grid
+            x:Name="ModalOverlay"
+            Visibility="Collapsed"
+            Background="#99070D1B"
+            Panel.ZIndex="100"
+            MouseDown="ModalOverlay_MouseDown">
+
+            <Border
+                x:Name="ModalCard"
+                Width="480"
+                MaxHeight="700"
+                Background="#151F35"
+                CornerRadius="16"
+                Padding="24"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                BorderBrush="#263957"
+                BorderThickness="1"
+                Opacity="1">
+
+                <Border.RenderTransform>
+                    <ScaleTransform
+                        x:Name="ModalCardScale"
+                        ScaleX="1"
+                        ScaleY="1"
+                        CenterX="240"
+                        CenterY="200" />
+                </Border.RenderTransform>
+
+                <ContentControl
+                    x:Name="ProgramModalWindow" />
+
+            </Border>
+        </Grid>
+
+    </Grid>
+</UserControl>
