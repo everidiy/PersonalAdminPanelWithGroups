@@ -1,15 +1,16 @@
-﻿using Microsoft.Win32;
-using PersonalAdminPanel.Models;
+﻿using PersonalAdminPanel.Models;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Interop;
-using System.Windows.Media.Animation;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 
 namespace PersonalAdminPanel.Views
@@ -19,14 +20,14 @@ namespace PersonalAdminPanel.Views
     /// </summary>
     public partial class ProgramsView : UserControl
     {
-        private ObservableCollection<ProgramModel> programs = new ObservableCollection<ProgramModel>();
+        public static ObservableCollection<ProgramModel> programs = new ObservableCollection<ProgramModel>();
 
         [DllImport("user32.dll")]
         private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
 
-        private const uint SWP_NOMOVE = 0x0002;
-        private const uint SWP_NOSIZE = 0x0001;
-        private const uint SWP_NOACTIVATE = 0x0010;
+        public static uint SWP_NOMOVE = 0x0002;
+        public static uint SWP_NOSIZE = 0x0001;
+        public static uint SWP_NOACTIVATE = 0x0010;
 
         private readonly string dataFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "programs.json");
 
@@ -36,21 +37,30 @@ namespace PersonalAdminPanel.Views
 
             LoadPrograms();
 
+            DataContext = programs;
             ProgramsItemsControl.ItemsSource = programs;
-            UpdateEmptyState();
+
+            ICollectionView view = CollectionViewSource.GetDefaultView(programs);
+            view.Filter = item =>
+            {
+                if (string.IsNullOrWhiteSpace(FilterTextBox.Text))
+                    return true;
+
+                if (item is ProgramModel p && p.Name != null)
+                    return p.Name.Contains(FilterTextBox.Text.Trim(), StringComparison.OrdinalIgnoreCase);
+
+                return false;
+            };
 
             programs.CollectionChanged += (s, e) =>
             {
-                UpdateEmptyState();
                 SavePrograms();
             };
         }
 
         private void GetNeededProgram()
         {
-            string filterText = FilterTextBox.Text.ToLower();
-            var filteredPrograms = string.IsNullOrWhiteSpace(filterText) ? programs : new ObservableCollection<ProgramModel>(programs.Where(p => p.Name.ToLower().Contains(filterText)));
-            ProgramsItemsControl.ItemsSource = filteredPrograms;
+            CollectionViewSource.GetDefaultView(programs)?.Refresh();
         }
 
         private void FilterTextBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -88,8 +98,7 @@ namespace PersonalAdminPanel.Views
 
         private void AddNewProgram_Click(object sender, System.Windows.RoutedEventArgs e)
         {
-            //AddNewProgram();
-            ShowModal(new AddProgramView());
+            ShowModal(new AddProgramView(programs, CloseModal));
         }
 
         private bool isClosing = false;
@@ -243,47 +252,24 @@ namespace PersonalAdminPanel.Views
             DeleteProgram(sender);
         }
 
-        private void UpdateEmptyState()
-        {
-            EmptyStatePanel.Visibility = programs.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        }
-
-
-        private async void DeleteProgram(object sender)
+        private void DeleteProgram(object sender)
         {
             if (sender is Button btn && btn.DataContext is ProgramModel program)
             {
                 if (program.IsRunning && program.RunningProcess != null)
                 {
                     CloseProgram(program);
-                    return;
                 }
 
                 programs.Remove(program);
-            }
-        }
 
-        private void AddNewProgram()
-        {
-            OpenFileDialog ofd = new OpenFileDialog
-            {
-                Title = "Выберите исполняемый файл программы",
-                Filter = "Программы (*.exe)|*.exe|Ярлыки (*.lnk)|*.lnk|Все файлы (*.*)|*.*",
-                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-                Multiselect = false
-            };
-
-            if (ofd.ShowDialog() == true)
-            {
-                string path = ofd.FileName;
-
-                ProgramModel program = new ProgramModel
+                foreach (var group in GroupsView.groups)
                 {
-                    Name = Path.GetFileNameWithoutExtension(path),
-                    Path = path,
-                };
-
-                programs.Add(program);
+                    var match = group.Programs.FirstOrDefault(p => p.Path == program.Path && p.Name == program.Name);
+                    if (match != null)
+                        group.Programs.Remove(match);
+                }
+                GroupsView.SaveGroups();
             }
         }
 
@@ -292,7 +278,7 @@ namespace PersonalAdminPanel.Views
             LaunchOrCloseProgram(sender);
         }
 
-        private async void LaunchOrCloseProgram(object sender)
+        public async void LaunchOrCloseProgram(object sender)
         {
             if (sender is Button btn && btn.DataContext is ProgramModel program)
             {
@@ -326,28 +312,36 @@ namespace PersonalAdminPanel.Views
 
                     if (process.Start())
                     {
-                        program.RunningProcess = process;
-                        program.IsRunning = true;
-
-                        await Task.Run(async () =>
+                        if (process.HasExited)
                         {
-                            for (int i = 0; i < 50; i++)
+                            program.IsRunning = false;
+                            program.RunningProcess = null;
+                        }
+                        else
+                        {
+                            program.RunningProcess = process;
+                            program.IsRunning = true;
+
+                            await Task.Run(async () =>
                             {
-                                process.Refresh();
-                                if (process.HasExited || process.MainWindowHandle != IntPtr.Zero) break;
+                                for (int i = 0; i < 50; i++)
+                                {
+                                    process.Refresh();
+                                    if (process.HasExited || process.MainWindowHandle != IntPtr.Zero) break;
 
-                                await Task.Delay(100);
+                                    await Task.Delay(100);
+                                }
+
+                                await Task.Delay(150);
+                            });
+
+                            Window myWindow = Window.GetWindow(this);
+                            if (myWindow != null && !process.HasExited && process.MainWindowHandle != IntPtr.Zero)
+                            {
+                                IntPtr myHandle = new WindowInteropHelper(myWindow).Handle;
+                                SetWindowPos(process.MainWindowHandle, myHandle, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+                                myWindow.Activate();
                             }
-
-                            await Task.Delay(150);
-                        });
-
-                        Window myWindow = Window.GetWindow(this);
-                        if (myWindow != null && !process.HasExited && process.MainWindowHandle != IntPtr.Zero)
-                        {
-                            IntPtr myHandle = new WindowInteropHelper(myWindow).Handle;
-                            SetWindowPos(process.MainWindowHandle, myHandle, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-                            myWindow.Activate();
                         }
                     }
                 }

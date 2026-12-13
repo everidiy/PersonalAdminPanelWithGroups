@@ -467,7 +467,8 @@
                         Style="{StaticResource InputBox}"
                         FontSize="10"
                         IsReadOnly="True"
-                        ToolTip="Путь к исполняемому файлу" />
+                        ToolTip="Путь к исполняемому файлу"
+                        Foreground="White"/>
 
                     <Button
                         Grid.Column="1"
@@ -510,7 +511,8 @@
                 <ComboBox
                     x:Name="GroupComboBox"
                     Style="{StaticResource ComboBoxStyle}"
-                    ToolTip="Выберите группу">
+                    ToolTip="Выберите группу"
+                    DisplayMemberPath="Name">
 
                 </ComboBox>
 

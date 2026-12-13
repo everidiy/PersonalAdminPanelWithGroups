@@ -446,37 +446,6 @@
                     Style="{StaticResource InputBox}"
                     ToolTip="Например, Разработка, Работа или Игры" />
 
-
-                <!-- DESCRIPTION -->
-                <TextBlock
-                    Text="Описание"
-                    Foreground="#BBC9DD"
-                    FontSize="11"
-                    Margin="0,18,0,8" />
-
-                <TextBox
-                    x:Name="GroupDescriptionTextBox"
-                    Style="{StaticResource InputBox}"
-                    Height="75"
-                    AcceptsReturn="True"
-                    TextWrapping="Wrap"
-                    VerticalContentAlignment="Top"
-                    Padding="10"
-                    ToolTip="Необязательное описание группы" />
-
-                <!-- GROUP TYPE -->
-                <TextBlock
-                    Text="Тип группы"
-                    Foreground="#BBC9DD"
-                    FontSize="11"
-                    Margin="0,18,0,8" />
-
-                <ComboBox
-                    x:Name="GroupTypeComboBox"
-                    Style="{StaticResource ComboBoxStyle}"
-                    ToolTip="Выберите тип группы"
-                    DisplayMemberPath="Content" />
-
                 <!-- CREATE -->
                 <Button
                     Content="+  Создать группу"

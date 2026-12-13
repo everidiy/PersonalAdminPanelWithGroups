@@ -254,6 +254,7 @@
                         CornerRadius="13">
 
                         <StackPanel
+                            x:Name="EmptyStatePanel"
                             Width="280"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center">

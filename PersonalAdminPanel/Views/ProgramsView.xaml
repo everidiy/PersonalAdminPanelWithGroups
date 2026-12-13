@@ -217,7 +217,7 @@
                                 Value="Visible" />
                             <Style.Triggers>
                                 <DataTrigger
-                                    Binding="{Binding Items.Count, ElementName=ProgramsItemsControl}"
+                                    Binding="{Binding Count}"
                                     Value="0">
                                     <Setter
                                         Property="Visibility"
@@ -247,6 +247,23 @@
                         x:Name="EmptyStateBorder"
                         CornerRadius="13"
                         Background="#111A2D">
+                        <Border.Style>
+                            <Style
+                                TargetType="Border">
+                                <Setter
+                                    Property="Visibility"
+                                    Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger
+                                        Binding="{Binding HasItems, ElementName=ProgramsItemsControl}"
+                                        Value="True">
+                                        <Setter
+                                            Property="Visibility"
+                                            Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
 
                         <StackPanel
                             x:Name="EmptyStatePanel"

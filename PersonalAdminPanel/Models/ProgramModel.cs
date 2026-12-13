@@ -11,7 +11,7 @@ using System.Windows.Media.Imaging;
 
 namespace PersonalAdminPanel.Models
 {
-    internal class ProgramModel : INotifyPropertyChanged
+    public class ProgramModel : INotifyPropertyChanged
     {
         public string? Name { get; set; }
         public string? Path { get; set; }

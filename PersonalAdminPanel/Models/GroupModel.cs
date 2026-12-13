@@ -1,17 +1,77 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
 
 namespace PersonalAdminPanel.Models
 {
-    class GroupModel
+    public class GroupModel : INotifyPropertyChanged
     {
         public string? Name { get; set; }
 
         public string Icon { get; set; } = "📁";
 
-        public ObservableCollection<ProgramModel> Programs { get; set; } = new ObservableCollection<ProgramModel>();
+        private ObservableCollection<ProgramModel> _programs = new();
+        public ObservableCollection<ProgramModel> Programs
+        {
+            get => _programs;
+            set
+            {
+                if (_programs != null)
+                {
+                    _programs.CollectionChanged -= Programs_CollectionChanged;
+                    foreach (var item in _programs)
+                        item.PropertyChanged -= Program_PropertyChanged;
+                }
+
+                _programs = value ?? new ObservableCollection<ProgramModel>();
+                _programs.CollectionChanged += Programs_CollectionChanged;
+                foreach (var item in _programs)
+                    item.PropertyChanged += Program_PropertyChanged;
+
+                NotifyProgramsChanged();
+            }
+        }
+
+        public GroupModel()
+        {
+            _programs.CollectionChanged += Programs_CollectionChanged;
+        }
+
+        public override string ToString() => Name ?? string.Empty;
+
+        private void Programs_CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+        {
+            if (e.NewItems != null)
+            {
+                foreach (ProgramModel item in e.NewItems)
+                    item.PropertyChanged += Program_PropertyChanged;
+            }
+            if (e.OldItems != null)
+            {
+                foreach (ProgramModel item in e.OldItems)
+                    item.PropertyChanged -= Program_PropertyChanged;
+            }
+            NotifyProgramsChanged();
+        }
+
+        private void Program_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(ProgramModel.IsRunning))
+            {
+                OnPropertyChanged(nameof(IsRunning));
+                OnPropertyChanged(nameof(ButtonText));
+            }
+        }
+
+        private void NotifyProgramsChanged()
+        {
+            OnPropertyChanged(nameof(ProgramsCountText));
+            OnPropertyChanged(nameof(ProgramsSummary));
+            OnPropertyChanged(nameof(IsRunning));
+            OnPropertyChanged(nameof(ButtonText));
+        }
 
         [JsonIgnore]
         public string ProgramsCountText => $"{Programs.Count} прогр.";

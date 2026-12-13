@@ -1,15 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using PersonalAdminPanel.Models;
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace PersonalAdminPanel.Views
 {
@@ -18,14 +10,37 @@ namespace PersonalAdminPanel.Views
     /// </summary>
     public partial class AddGroupView : UserControl
     {
-        public AddGroupView()
+        public static ObservableCollection<GroupModel> _groups;
+
+        private readonly Action _closeModal;
+
+        public AddGroupView(ObservableCollection<GroupModel> groups, Action closeModal)
         {
             InitializeComponent();
+
+            _groups = groups;
+            _closeModal = closeModal;
         }
 
         private void CreateGroup_Click(object sender, RoutedEventArgs e)
         {
+            var newGroup = GroupNameTextBox.Text.ToString().Trim();
 
+            if (string.IsNullOrWhiteSpace(newGroup))
+            {
+                MessageBox.Show("Введите название группы.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            GroupModel temp = new GroupModel
+            {
+                Name = newGroup
+            };
+            _groups.Add(temp);
+
+            GroupNameTextBox.Text = string.Empty;
+
+            _closeModal.Invoke();
         }
     }
 }

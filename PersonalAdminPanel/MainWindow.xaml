@@ -633,39 +633,6 @@
                         FontSize="12"
                         Margin="0,5,0,0" />
                 </StackPanel>
-
-                <StackPanel
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Center">
-
-                    <Border
-                        Background="#151F35"
-                        CornerRadius="9"
-                        Padding="13,9"
-                        Margin="0,0,15,0">
-
-                        <TextBlock
-                            Text="◷  04 декабря 2026"
-                            Foreground="#AAB8CD"
-                            FontSize="12" />
-                    </Border>
-
-                    <Border
-                        Width="37"
-                        Height="37"
-                        Background="#263D62"
-                        CornerRadius="10">
-
-                        <TextBlock
-                            Text="B"
-                            Foreground="#8DBAFF"
-                            FontSize="16"
-                            FontWeight="Bold"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center" />
-                    </Border>
-                </StackPanel>
             </Grid>
 
             <!-- CONTENT AREA -->
@@ -707,50 +674,115 @@
                             Padding="10"
                             Margin="0,0,0,13">
 
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition
-                                        Width="*" />
-                                    <ColumnDefinition
-                                        Width="130" />
-                                </Grid.ColumnDefinitions>
-
-                                <TextBox
-                                    Style="{StaticResource InputBox}"
-                                    Height="39"
-                                    Text="Поиск программ..."
-                                    Foreground="#7185A6"
-                                    BorderThickness="0"
-                                    Background="#0D172A"
-                                    VerticalContentAlignment="Center" />
-
-                                <ComboBox
-                                    Grid.Column="1"
-                                    Style="{StaticResource ComboBoxStyle}"
-                                    Margin="8,0,0,0"
-                                    SelectedIndex="0">
-
-                                    <ComboBoxItem
-                                        Content="Все программы" />
-                                    <ComboBoxItem
-                                        Content="Работа" />
-                                    <ComboBoxItem
-                                        Content="Разработка" />
-                                    <ComboBoxItem
-                                        Content="Игры" />
-                                </ComboBox>
-                            </Grid>
+                            <TextBox
+                                x:Name="FilterTextBox"
+                                Style="{StaticResource InputBox}"
+                                Padding="12,9"
+                                ToolTip="Поиск программ..."
+                                Foreground="White"
+                                BorderThickness="0"
+                                FontSize="12"
+                                CaretBrush="White"
+                                TextChanged="FilterTextBox_TextChanged" />
                         </Border>
 
+
                         <!-- APPLICATIONS CONTAINER -->
-                        <StackPanel
+                        <ItemsControl
                             x:Name="ProgramsContainer"
                             MinHeight="302"
                             Margin="0,0,0,22">
 
-                            <!-- Здесь будут динамически добавляться карточки программ -->
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel
+                                        Orientation="Vertical" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
 
-                        </StackPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Background="#151F35"
+                                        CornerRadius="10"
+                                        Padding="12"
+                                        Margin="0,0,0,10">
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition
+                                                    Width="Auto" />
+                                                <ColumnDefinition
+                                                    Width="*" />
+                                                <ColumnDefinition
+                                                    Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Иконка -->
+                                            <Border
+                                                Grid.Column="0"
+                                                Width="36"
+                                                Height="36"
+                                                Background="#263C64"
+                                                CornerRadius="8"
+                                                Padding="5">
+                                                <Image
+                                                    Source="{Binding IconImage}"
+                                                    Width="24"
+                                                    Height="24"
+                                                    RenderOptions.BitmapScalingMode="HighQuality" />
+                                            </Border>
+
+                                            <!-- Название и файл -->
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                Margin="12,0">
+                                                <TextBlock
+                                                    Text="{Binding Name}"
+                                                    Foreground="White"
+                                                    FontSize="13"
+                                                    FontWeight="SemiBold"
+                                                    TextTrimming="CharacterEllipsis" />
+                                                <TextBlock
+                                                    Text="{Binding FileName}"
+                                                    Foreground="#7586A1"
+                                                    FontSize="10"
+                                                    TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+
+                                            <!-- Кнопка запуска -->
+                                            <Button
+                                                Grid.Column="2"
+                                                Content="{Binding ButtonText}"
+                                                Background="#3979E8"
+                                                Foreground="White"
+                                                BorderThickness="0"
+                                                Padding="12,6"
+                                                FontSize="11"
+                                                FontWeight="SemiBold"
+                                                Cursor="Hand"
+                                                Click="LaunchOrCloseProgram_Click">
+                                                <Button.Template>
+                                                    <ControlTemplate
+                                                        TargetType="Button">
+                                                        <Border
+                                                            Background="{TemplateBinding Background}"
+                                                            CornerRadius="7"
+                                                            Padding="{TemplateBinding Padding}">
+                                                            <ContentPresenter
+                                                                HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center" />
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
 
                         <!-- GROUPS HEADER -->
                         <Grid
@@ -764,13 +796,100 @@
                         </Grid>
 
                         <!-- GROUPS CONTAINER -->
-                        <StackPanel
+                        <!-- GROUPS CONTAINER -->
+                        <ItemsControl
                             x:Name="GroupsContainer"
                             Margin="0,0,0,5">
 
-                            <!-- Здесь будут динамически добавляться карточки групп -->
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel
+                                        Orientation="Vertical" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
 
-                        </StackPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Background="#151F35"
+                                        CornerRadius="10"
+                                        Padding="12"
+                                        Margin="0,0,0,10">
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition
+                                                    Width="Auto" />
+                                                <ColumnDefinition
+                                                    Width="*" />
+                                                <ColumnDefinition
+                                                    Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Иконка группы -->
+                                            <Border
+                                                Grid.Column="0"
+                                                Width="36"
+                                                Height="36"
+                                                Background="#263C64"
+                                                CornerRadius="8">
+                                                <TextBlock
+                                                    Text="{Binding Icon}"
+                                                    FontSize="18"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center" />
+                                            </Border>
+
+                                            <!-- Название и состав группы -->
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                Margin="12,0">
+                                                <TextBlock
+                                                    Text="{Binding Name}"
+                                                    Foreground="White"
+                                                    FontSize="13"
+                                                    FontWeight="SemiBold"
+                                                    TextTrimming="CharacterEllipsis" />
+                                                <TextBlock
+                                                    Text="{Binding ProgramsSummary}"
+                                                    Foreground="#7586A1"
+                                                    FontSize="10"
+                                                    TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+
+                                            <!-- Кнопка запуска/закрытия группы -->
+                                            <Button
+                                                Grid.Column="2"
+                                                Content="{Binding ButtonText}"
+                                                Background="#3979E8"
+                                                Foreground="White"
+                                                BorderThickness="0"
+                                                Padding="12,6"
+                                                FontSize="11"
+                                                FontWeight="SemiBold"
+                                                Cursor="Hand"
+                                                Click="LaunchOrCloseGroup_Click">
+                                                <Button.Template>
+                                                    <ControlTemplate
+                                                        TargetType="Button">
+                                                        <Border
+                                                            Background="{TemplateBinding Background}"
+                                                            CornerRadius="7"
+                                                            Padding="{TemplateBinding Padding}">
+                                                            <ContentPresenter
+                                                                HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center" />
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
 
                     </StackPanel>
                 </ScrollViewer>
@@ -813,6 +932,7 @@
                                     Margin="0,0,0,7" />
 
                                 <TextBox
+                                    x:Name="ProgramNameText"
                                     Style="{StaticResource InputBox}"
                                     ToolTip="Впишите удобное вам название" />
 
@@ -831,6 +951,7 @@
                                     </Grid.ColumnDefinitions>
 
                                     <TextBox
+                                        x:Name="ProgramPathText"
                                         Style="{StaticResource InputBox}"
                                         FontSize="10" />
 
@@ -844,7 +965,8 @@
                                         FontSize="18"
                                         Margin="5,0,0,0"
                                         ToolTip="Выберите программу"
-                                        Cursor="Hand">
+                                        Cursor="Hand"
+                                        Click="BrowseProgram_Click">
                                         <Button.Template>
                                             <ControlTemplate
                                                 TargetType="Button">
@@ -867,20 +989,10 @@
                                     Margin="0,15,0,7" />
 
                                 <ComboBox
+                                    x:Name="GroupComboBox"
                                     Style="{StaticResource ComboBoxStyle}"
-                                    SelectedIndex="0"
-                                    ToolTip="Выберите удобную для вас группу">
-
-                                    <ComboBoxItem
-                                        Content="" />
-                                    <ComboBoxItem
-                                        Content="Разработка" />
-                                    <ComboBoxItem
-                                        Content="Работа" />
-                                    <ComboBoxItem
-                                        Content="Общение" />
-                                    <ComboBoxItem
-                                        Content="Игры" />
+                                    ToolTip="Выберите удобную для вас группу"
+                                    DisplayMemberPath="Name">
                                 </ComboBox>
 
                                 <Button
@@ -888,7 +1000,8 @@
                                     Style="{StaticResource PrimaryButton}"
                                     HorizontalAlignment="Stretch"
                                     Margin="0,18,0,0"
-                                    Height="43" />
+                                    Height="43"
+                                    Click="AddProgram_Click"/>
                             </StackPanel>
                         </Border>
 
@@ -921,6 +1034,7 @@
                                     Margin="0,0,0,7" />
 
                                 <TextBox
+                                    x:Name="GroupNameText"
                                     Style="{StaticResource InputBox}"
                                     ToolTip="Например, Разработка, Работа или Игры" />
 
@@ -929,7 +1043,8 @@
                                     Style="{StaticResource PrimaryButton}"
                                     HorizontalAlignment="Stretch"
                                     Margin="0,18,0,0"
-                                    Height="43" />
+                                    Height="43" 
+                                    Click="AddGroup_Click"/>
 
                             </StackPanel>
                         </Border>
